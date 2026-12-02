@@ -1,0 +1,164 @@
+<div class="pagina">
+
+  <!-- Cabeçalho -->
+  <header class="cabecalho">
+    <div>
+      <h1 class="cabecalho__titulo">Agendamentos</h1>
+      @if (!buscando() && !erro()) {
+        <p class="cabecalho__sub">{{ agendamentos().length }} agendamentos</p>
+      }
+    </div>
+
+    <!-- Ajuste a rota para a do seu formulário -->
+    <button type="button" class="botao botao--primario" routerLink="/app/agendamento/novo">
+      Novo agendamento
+    </button>
+  </header>
+
+  <section class="painel">
+
+    <!-- Filtros (ainda sem lógica) -->
+    <div class="filtros">
+      <input type="search" class="campo filtros__busca"
+             placeholder="Buscar por paciente ou profissional"
+             aria-label="Buscar agendamento" />
+
+      <select class="campo filtros__status" aria-label="Filtrar por status">
+        <option value="">Todos os status</option>
+        <!-- Ajuste para os valores do seu enum de status do agendamento -->
+        <option value="AGENDADO">Agendado</option>
+        <option value="CONFIRMADO">Confirmado</option>
+        <option value="EM_ATENDIMENTO">Em atendimento</option>
+        <option value="CONCLUIDO">Concluído</option>
+        <option value="CANCELADO">Cancelado</option>
+        <option value="FALTOU">Faltou</option>
+      </select>
+
+      <!-- Período: o filtro mais usado numa agenda -->
+      <div class="segmentos" role="group" aria-label="Período">
+        <button type="button" class="segmento segmento--ativo" aria-pressed="true">Todos</button>
+        <button type="button" class="segmento" aria-pressed="false">Hoje</button>
+        <button type="button" class="segmento" aria-pressed="false">Próximos 7 dias</button>
+      </div>
+    </div>
+
+    <!-- Tabela -->
+    <div class="tabela-rolagem">
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Data e horário</th>
+            <th>Paciente</th>
+            <th>Profissional</th>
+            <th>Procedimentos</th>
+            <th>Status</th>
+            <th class="tabela__acoes">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          @if (buscando()) {
+
+            <!-- Carregando (linhas de esqueleto) -->
+            @for (linha of [1, 2, 3, 4, 5]; track linha) {
+              <tr class="esqueleto-linha" aria-hidden="true">
+                <td><span class="esqueleto esqueleto--medio"></span></td>
+                <td><span class="esqueleto esqueleto--longo"></span></td>
+                <td><span class="esqueleto esqueleto--medio"></span></td>
+                <td><span class="esqueleto esqueleto--medio"></span></td>
+                <td><span class="esqueleto esqueleto--curto"></span></td>
+                <td><span class="esqueleto esqueleto--curto"></span></td>
+              </tr>
+            }
+
+          } @else if (erro()) {
+
+            <!-- Erro ao carregar -->
+            <tr>
+              <td colspan="6">
+                <div class="vazio" role="alert">
+                  <p class="vazio__titulo">Não foi possível carregar os agendamentos</p>
+                  <p class="vazio__texto">{{ erro() }}</p>
+                  <button type="button" class="botao botao--primario" (click)="buscaAgendamentos()">
+                    Tentar novamente
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+          } @else {
+
+            @for (agendamento of agendamentos(); track agendamento.id) {
+              <tr [class.linha--cancelada]="agendamento.status === 'CANCELADO'">
+
+                <td class="celula-data">
+                  <strong>{{ agendamento.data | date: 'dd/MM/yyyy' }}</strong>
+                  <span class="texto-suave">
+                    {{ agendamento.horarioInicio | slice: 0:5 }} às {{ agendamento.horarioFim | slice: 0:5 }}
+                  </span>
+                </td>
+
+                <td>
+                  <a class="pessoa pessoa--link" [routerLink]="['/app/paciente', agendamento.paciente.id]">
+                    <span class="avatar">{{ agendamento.paciente.nome | iniciais }}</span>
+                    <span class="pessoa__nome">{{ agendamento.paciente.nome }}</span>
+                  </a>
+                </td>
+
+                <td>{{ agendamento.profissional.nome }}</td>
+
+                <td>
+                  <div class="procedimentos">
+                    <span>{{ agendamento.procedimento[0].nome }}</span>
+                    @if (agendamento.procedimento.length > 1) {
+                      <span class="chip">+{{ agendamento.procedimento.length - 1 }}</span>
+                    }
+                  </div>
+                </td>
+
+                <td>
+                  <span class="status status--{{ agendamento.status?.toLowerCase() }}"
+                        [title]="agendamento.motivoCancelamento || ''">
+                    {{ agendamento.status | rotulo }}
+                  </span>
+                </td>
+
+                <td class="tabela__acoes">
+                  <button type="button" class="botao botao--texto"
+                          routerLink="/app/agendamento/editar/{{ agendamento.id }}">
+                    Editar
+                  </button>
+                  <button type="button" class="botao botao--perigo"
+                          (click)="remover(agendamento.id)">
+                    Remover
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6">
+                  <div class="vazio">
+                    <p class="vazio__titulo">Nenhum agendamento</p>
+                    <p class="vazio__texto">Marque a primeira consulta para começar.</p>
+                    <button type="button" class="botao botao--primario" routerLink="/app/agendamento/novo">
+                      Novo agendamento
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (!buscando() && !erro()) {
+      <!-- Rodapé (depois vira paginação) -->
+      <footer class="rodape">
+        Total: {{ agendamentos().length }} agendamentos
+      </footer>
+    }
+
+  </section>
+</div>

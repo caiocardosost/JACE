@@ -24,7 +24,7 @@ export class MenuComponent {
   // Quando criar a rota de uma tela, é só trocar "disponivel" para true
   itens: ItemMenu[] = [
     { rotulo: 'Pacientes',     rota: '/app/pacientes',     disponivel: true },
-    { rotulo: 'Agenda',        rota: '/app/agenda',        disponivel: false },
+    { rotulo: 'Agenda',        rota: '/app/agendamentos',  disponivel: true },
     { rotulo: 'Profissionais', rota: '/app/profissionais', disponivel: true },
     { rotulo: 'Procedimentos', rota: '/app/procedimentos', disponivel: true },
     { rotulo: 'Financeiro',    rota: '/app/financeiro',    disponivel: false },

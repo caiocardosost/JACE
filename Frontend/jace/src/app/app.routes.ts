@@ -8,6 +8,8 @@ import { ProfissionalDetails } from './components/profissional-details/profissio
 import { ProcedimentoList } from './components/procedimento-list/procedimento-list';
 import { ProcedimentoDetails } from './components/procedimento-details/procedimento-details';
 import { PacienteView } from './components/paciente-view/paciente-view';
+import { AgendamentoList } from './components/agendamento-list/agendamento-list';
+import { AgendamentoDetails } from './components/agendamento-details/agendamento-details';
 
 export const routes: Routes = [
     {path:"", redirectTo: "login", pathMatch: "full"},
@@ -23,7 +25,10 @@ export const routes: Routes = [
             {path: "profissional/editar/:id", component: ProfissionalDetails},
             {path:"procedimentos", component: ProcedimentoList},
             {path:"procedimento/novo", component: ProcedimentoDetails},
-            {path: "procedimento/editar/:id", component: ProcedimentoDetails}
+            {path: "procedimento/editar/:id", component: ProcedimentoDetails},
+            {path: "agendamentos", component: AgendamentoList},
+            {path: "agendamento/novo", component: AgendamentoDetails},
+            {path: "agendamento/editar/:id", component: AgendamentoDetails}
         ]
     }
 ];

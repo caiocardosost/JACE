@@ -15,7 +15,6 @@ import { RotuloPipe } from '../../shared/rotulo-pipe';
 export class PacienteList {
   pacientes = signal<Paciente[]>([]);
   pacServ = inject(PacienteService);
-  router = inject(ActivatedRoute);
 
   constructor(){
     this.findAll();
